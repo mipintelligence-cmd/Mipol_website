@@ -44,6 +44,10 @@
       item.className = 'nav-item';
       link.parentNode.insertBefore(item, link);
       item.appendChild(link);
+      const pageHref = link.getAttribute('href')
+        .replace(/(^|\/)what-we-do(?=\/|$)/g, '$1our-solutions')
+        .replace(/(^|\/)case-study(?=\/|$)/g, '$1use-cases');
+      link.setAttribute('href', pageHref);
 
       const button = document.createElement('button');
       button.className = 'nav-dropdown-toggle';
@@ -61,7 +65,7 @@
 
       sections.forEach(([sectionLabel, sectionId]) => {
         const sectionLink = document.createElement('a');
-        sectionLink.href = `${link.getAttribute('href')}#${sectionId}`;
+        sectionLink.href = `${pageHref}#${sectionId}`;
         sectionLink.textContent = sectionLabel;
         submenu.appendChild(sectionLink);
       });
@@ -132,27 +136,17 @@
           const button = openItem.querySelector('.nav-dropdown-toggle');
           button.setAttribute('aria-expanded', 'false');
           button.setAttribute('aria-label', `Show ${button.dataset.pageLabel} sections`);
-          openItem.dataset.closedWithEscape = 'true';
           button.focus();
         }
       }
     });
     nav.querySelectorAll('.nav-item').forEach(item => {
-      item.addEventListener('focusin', () => {
-        if (item.dataset.closedWithEscape !== 'true') {
-          item.classList.add('open');
-          const button = item.querySelector('.nav-dropdown-toggle');
-          button.setAttribute('aria-expanded', 'true');
-          button.setAttribute('aria-label', `Hide ${button.dataset.pageLabel} sections`);
-        }
-      });
       item.addEventListener('focusout', event => {
         if (!item.contains(event.relatedTarget)) {
           item.classList.remove('open');
           const button = item.querySelector('.nav-dropdown-toggle');
           button.setAttribute('aria-expanded', 'false');
           button.setAttribute('aria-label', `Show ${button.dataset.pageLabel} sections`);
-          delete item.dataset.closedWithEscape;
         }
       });
     });
